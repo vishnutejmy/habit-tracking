@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker - Build Better Habits</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body data-theme="light">
+    <!-- Onboarding Modal -->
+    <div id="onboarding-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="onboarding-content">
+                <div class="onboarding-step active" data-step="1">
+                    <div class="onboarding-icon">🎯</div>
+                    <h2>Welcome to Habit Tracker</h2>
+                    <p>Build better habits with our beautiful, modern tracking system. Stay consistent and watch your progress grow.</p>
+                    <button class="btn btn-primary" onclick="nextOnboardingStep()">Get Started</button>
+                </div>
+                <div class="onboarding-step" data-step="2">
+                    <div class="onboarding-icon">✅</div>
+                    <h2>Track Daily Habits</h2>
+                    <p>Add your habits and check them off each day. See your completion rate with beautiful visualizations.</p>
+                    <button class="btn btn-primary" onclick="nextOnboardingStep()">Continue</button>
+                </div>
+                <div class="onboarding-step" data-step="3">
+                    <div class="onboarding-icon">📈</div>
+                    <h2>Visualize Progress</h2>
+                    <p>View your progress with GitHub-style heat maps and detailed analytics to stay motivated.</p>
+                    <button class="btn btn-primary" onclick="completeOnboarding()">Start Tracking</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app">
+        <!-- Header -->
+        <header class="header glass">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">🎯</div>
+                    <h1 class="logo-text">Habit Tracker</h1>
+                </div>
+                <nav class="nav-tabs">
+                    <button class="nav-tab active" data-page="tracker">
+                        <span class="nav-icon">📋</span>
+                        <span>Today</span>
+                    </button>
+                    <button class="nav-tab" data-page="progress">
+                        <span class="nav-icon">📊</span>
+                        <span>Progress</span>
+                    </button>
+                    <button class="nav-tab" data-page="analytics">
+                        <span class="nav-icon">📈</span>
+                        <span>Analytics</span>
+                    </button>
+                    <button class="nav-tab" data-page="settings">
+                        <span class="nav-icon">⚙️</span>
+                        <span>Settings</span>
+                    </button>
+                </nav>
+                <div class="header-controls">
+                    <button id="theme-toggle" class="theme-toggle" title="Toggle theme">
+                        <span class="theme-icon light-icon">🌞</span>
+                        <span class="theme-icon dark-icon">🌙</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Daily Tracker Page -->
+            <div class="page active" id="tracker-page">
+                <div class="page-header">
+                    <div class="date-display">
+                        <h2 class="current-date" id="current-date"></h2>
+                        <p class="current-day" id="current-day"></p>
+                    </div>
+                    <div class="progress-ring-container">
+                        <div class="progress-ring">
+                            <svg class="progress-ring-svg" viewBox="0 0 120 120">
+                                <circle class="progress-ring-bg" cx="60" cy="60" r="54"></circle>
+                                <circle class="progress-ring-fill" cx="60" cy="60" r="54" id="progress-circle"></circle>
+                            </svg>
+                            <div class="progress-text">
+                                <span class="progress-percentage" id="progress-percentage">0%</span>
+                                <span class="progress-label">complete</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-stats">
+                    <div class="stat-chip">
+                        <span class="stat-icon">🔥</span>
+                        <span id="current-streak">0 day streak</span>
+                    </div>
+                    <div class="stat-chip">
+                        <span class="stat-icon">🏆</span>
+                        <span id="total-achievements">0 achievements</span>
+                    </div>
+                </div>
+
+                <div class="habits-section">
+                    <div class="habits-header">
+                        <h3>Today's Habits</h3>
+                        <div class="habits-controls">
+                            <div class="search-box">
+                                <input type="text" id="habit-search" placeholder="Search habits..." class="search-input">
+                                <span class="search-icon">🔍</span>
+                            </div>
+                            <div class="filter-buttons">
+                                <button class="filter-btn active" data-filter="all">All</button>
+                                <button class="filter-btn" data-filter="completed">Done</button>
+                                <button class="filter-btn" data-filter="pending">To Do</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="habits-list" id="habits-list">
+                        <!-- Habits will be rendered here -->
+                    </div>
+
+                    <div class="add-habit-section">
+                        <form class="add-habit-form" id="add-habit-form">
+                            <div class="form-group">
+                                <input type="text" id="habit-name" placeholder="What habit would you like to build?" class="habit-input" maxlength="50" required>
+                                <select id="habit-category" class="habit-select">
+                                    <option value="Health & Fitness">💪 Health &amp; Fitness</option>
+                                    <option value="Learning & Growth">📚 Learning &amp; Growth</option>
+                                    <option value="Mindfulness">🧘 Mindfulness</option>
+                                    <option value="Productivity">⚡ Productivity</option>
+                                    <option value="Social & Relationships">💝 Social &amp; Relationships</option>
+                                </select>
+                                <select id="habit-difficulty" class="habit-select">
+                                    <option value="Easy">😊 Easy</option>
+                                    <option value="Medium">😐 Medium</option>
+                                    <option value="Hard">😤 Hard</option>
+                                </select>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <span>✨ Add Habit</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Page -->
+            <div class="page" id="progress-page">
+                <div class="page-header">
+                    <h2>Your Progress</h2>
+                    <div class="year-selector">
+                        <button class="year-nav" id="prev-year">‹</button>
+                        <select id="year-select" class="year-dropdown">
+                            <option value="2024">2024</option>
+                            <option value="2025" selected>2025</option>
+                        </select>
+                        <button class="year-nav" id="next-year">›</button>
+                    </div>
+                </div>
+
+                <div class="heat-map-card glass">
+                    <div class="heat-map-header">
+                        <h3>Activity Heat Map</h3>
+                        <div class="heat-map-legend">
+                            <span class="legend-label">Less</span>
+                            <div class="legend-squares">
+                                <div class="legend-square" data-level="0"></div>
+                                <div class="legend-square" data-level="1"></div>
+                                <div class="legend-square" data-level="2"></div>
+                                <div class="legend-square" data-level="3"></div>
+                                <div class="legend-square" data-level="4"></div>
+                            </div>
+                            <span class="legend-label">More</span>
+                        </div>
+                    </div>
+                    <div class="heat-map-container" id="heat-map-container">
+                        <div class="heat-map-grid" id="heat-map-grid"></div>
+                    </div>
+                </div>
+
+                <div class="progress-stats-grid">
+                    <div class="stat-card glass">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-value" id="total-days">0</div>
+                        <div class="stat-label">Days Tracked</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-value" id="avg-completion">0%</div>
+                        <div class="stat-label">Avg. Completion</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-value" id="best-week">W1</div>
+                        <div class="stat-label">Best Week</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon">🔥</div>
+                        <div class="stat-value" id="longest-streak">0</div>
+                        <div class="stat-label">Longest Streak</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div class="page" id="analytics-page">
+                <div class="page-header">
+                    <h2>Analytics Dashboard</h2>
+                    <p class="page-description">Deep insights into your habit-building journey</p>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="chart-card glass">
+                        <h3>Weekly Trends</h3>
+                        <canvas id="weekly-chart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="chart-card glass">
+                        <h3>Category Performance</h3>
+                        <canvas id="category-chart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="achievements-card glass">
+                        <h3>Achievements</h3>
+                        <div class="achievements-grid" id="achievements-grid">
+                            <!-- Achievements will be rendered here -->
+                        </div>
+                    </div>
+                    <div class="insights-card glass">
+                        <h3>Personal Insights</h3>
+                        <div class="insights-list" id="insights-list">
+                            <!-- Insights will be rendered here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="settings-page">
+                <div class="page-header">
+                    <h2>Settings</h2>
+                    <p class="page-description">Customize your habit tracking experience</p>
+                </div>
+
+                <div class="settings-sections">
+                    <div class="settings-card glass">
+                        <h3>Appearance</h3>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label>Theme</label>
+                                <p>Choose your preferred color scheme</p>
+                            </div>
+                            <div class="theme-selector">
+                                <button class="theme-option active" data-theme="light">
+                                    <span class="theme-preview light"></span>
+                                    Light
+                                </button>
+                                <button class="theme-option" data-theme="dark">
+                                    <span class="theme-preview dark"></span>
+                                    Dark
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card glass">
+                        <h3>Data Management</h3>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label>Export Data</label>
+                                <p>Download your habit data as JSON</p>
+                            </div>
+                            <button class="btn btn-secondary" id="export-data">
+                                📥 Export
+                            </button>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label>Import Data</label>
+                                <p>Restore from a previous backup</p>
+                            </div>
+                            <div class="import-controls">
+                                <input type="file" id="import-file" accept=".json" style="display: none;">
+                                <button class="btn btn-secondary" id="import-data">
+                                    📤 Import
+                                </button>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label>Clear All Data</label>
+                                <p>Reset the app to its initial state</p>
+                            </div>
+                            <button class="btn btn-danger" id="clear-data">
+                                🗑️ Clear All
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-card glass">
+                        <h3>About</h3>
+                        <div class="about-info">
+                            <p><strong>Habit Tracker v2.0</strong></p>
+                            <p>A beautiful, modern habit tracking application built with vanilla JavaScript.</p>
+                            <p>Data is stored locally in your browser using in-memory state management.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Floating Action Button -->
+        <button class="fab" id="quick-add-fab" title="Quick add habit">
+            <span class="fab-icon">+</span>
+        </button>
+    </div>
+
+    <!-- Tooltip -->
+    <div class="tooltip" id="tooltip"></div>
+
+    <!-- Achievement Toast -->
+    <div class="toast" id="achievement-toast">
+        <div class="toast-icon">🏆</div>
+        <div class="toast-content">
+            <div class="toast-title">Achievement Unlocked!</div>
+            <div class="toast-message" id="toast-message"></div>
+        </div>
+        <button class="toast-close" onclick="closeToast()">×</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="storage.js"></script>
+    <script src="analytics.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
